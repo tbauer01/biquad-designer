@@ -1,0 +1,53 @@
+{
+  "device": {"sample_rate_hz": 96000},
+  "subwoofers": {
+    "left": {"channel": 3, "delay_ms": [0, 0], "polarity": 1, "all_pass_orders": [1], "peq_count": 4},
+    "right": {"channel": 4, "delay_ms": [-20, 20], "polarity": 1, "all_pass_orders": [1], "peq_count": 4}
+  },
+  "measurement_sets": [
+    {
+      "name": "P1", "weight": 1, "shared_timing_reference": true,
+      "subs": {
+        "left": {"file": "measurements/sub-alignment/Sub-L-P1.frd"},
+        "right": {"file": "measurements/sub-alignment/Sub-R-P1.frd"}
+      }
+    },
+    {
+      "name": "P2", "weight": 1, "shared_timing_reference": true,
+      "subs": {
+        "left": {"file": "measurements/sub-alignment/Sub-L-P2.frd"},
+        "right": {"file": "measurements/sub-alignment/Sub-R-P2.frd"}
+      }
+    }
+  ],
+  "optimization": {
+    "mlp": "P1",
+    "reference_level_db": 75,
+    "response_range_hz": [20.15, 200],
+    "spl_range_hz": [20.15, 200],
+    "points_per_octave": 72,
+    "mlp_weight": 0.25,
+    "allow_seat_level_offsets": false,
+    "allowed_spl_penalty_increase_db": 1,
+    "stage_2_movement": {"delay_ms": 2, "all_pass_frequency_percent": 25, "all_pass_q": 0.5},
+    "all_pass": {"frequency_hz": [5, 500], "q": [0.3, 6]},
+    "output_peq": {"frequency_hz": [20, 200], "q": [1, 25], "gain_db": [-16, 8], "combined_gain_db": [-16, 8]},
+    "shared": {
+      "gain_db": [-24, 12],
+      "peq_count": 4,
+      "peq": {"frequency_hz": [20, 200], "q": [1, 25], "gain_db": [-16, 8], "combined_gain_db": [-16, 8]}
+    },
+    "seed": 53,
+    "iterations": {"stage_1": 220, "stage_2": 260, "stage_3": 200}
+  },
+  "comparison": {
+    "name": "Saved MSO After",
+    "sample_rate_hz": 96000,
+    "shared_peq": {"file": "measurements/sub-alignment/mso/shared.txt"},
+    "subwoofers": {
+      "left": {"file": "measurements/sub-alignment/mso/left.txt", "gain_db": -5.77, "delay_ms": 0, "polarity": 1},
+      "right": {"file": "measurements/sub-alignment/mso/right.txt", "gain_db": -5.77, "delay_ms": 13.68, "polarity": 1}
+    }
+  },
+  "report": {"smoothing_octaves": 0, "additional_range_hz": [25, 120]}
+}

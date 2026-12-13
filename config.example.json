@@ -1,0 +1,127 @@
+{
+  "device": {
+    "profile": "flex_non_dirac",
+    "sample_rate_hz": 96000
+  },
+  "inputs": {
+    "left": { "channel": 1 },
+    "right": { "channel": 2 }
+  },
+  "outputs": {
+    "left": { "channel": 1, "sources": ["left"] },
+    "right": { "channel": 2, "sources": ["right"] },
+    "sub": { "channel": 3, "sources": ["left", "right"] }
+  },
+  "measurement_sets": [
+    {
+      "name": "P1",
+      "format": "rew_text",
+      "shared_timing_reference": true,
+      "left": { "file": "measurements/Left - P1.frd" },
+      "right": { "file": "measurements/Right - P1.frd" },
+      "sub": { "file": "measurements/Subs - P1.frd" }
+    }
+  ],
+  "house_curve": {
+    "file": "curves/6db_base.txt",
+    "format": "rew_hz_db_offset",
+    "fit_range_hz": [25, 390],
+    "voicing_fit_range_hz": [10, 20000],
+    "reference_band_hz": [200, 350]
+  },
+  "crossover_fit": {
+    "overlap_range_hz": [60, 80],
+    "alignment_guard_range_hz": [55, 105],
+    "pre_voicing_peak_limit_db": 3,
+    "verification_range_hz": [55, 125],
+    "passband_check_start_hz": 200
+  },
+  "plot": {
+    "smoothing": "1/48"
+  },
+  "parameters": {
+    "main_high_pass_hz": { "optimize": true, "value": 65, "bounds": [60, 80] },
+    "sub_low_pass_hz": { "optimize": true, "value": 65, "bounds": [60, 80] }
+  },
+  "blocks": {
+    "input_house_curve": {
+      "type": "peq",
+      "destination": "input_peq",
+      "channels": ["left", "right"],
+      "enabled": true,
+      "max_filters": 10,
+      "filter_types": ["peak", "low_shelf", "high_shelf"],
+      "frequency_hz_bounds": [25, 390],
+      "peak_q_bounds": [0.3, 5],
+      "shelf_slope_bounds": [0.4, 1],
+      "gain_db_bounds": [0, 6],
+      "combined_gain_db_bounds": [0, 6],
+      "neutral_max_boost_db": 0.5
+    },
+    "main_room_correction": {
+      "type": "peq",
+      "destination": "output_crossover",
+      "channels": ["left", "right"],
+      "enabled": true,
+      "max_filters": 2,
+      "filter_types": ["peak"],
+      "frequency_hz_bounds": [75, 300],
+      "focus_range_hz": [85, 105],
+      "peak_q_bounds": [0.7, 6],
+      "gain_db_bounds": [-8, 0],
+      "combined_gain_db_bounds": [-10, 0]
+    },
+    "main_high_pass": {
+      "type": "high_pass",
+      "destination": "output_crossover",
+      "channels": ["left", "right"],
+      "enabled": true,
+      "family": "linkwitz_riley",
+      "order": 4,
+      "cutoff_parameter": "main_high_pass_hz"
+    },
+    "sub_low_pass": {
+      "type": "low_pass",
+      "destination": "output_crossover",
+      "channels": ["sub"],
+      "enabled": true,
+      "family": "linkwitz_riley",
+      "order": 4,
+      "cutoff_parameter": "sub_low_pass_hz"
+    },
+    "main_gain": {
+      "type": "output_gain_db",
+      "channels": ["left", "right"],
+      "enabled": true,
+      "optimize": false,
+      "value": 0
+    },
+    "sub_gain": {
+      "type": "output_gain_db",
+      "channels": ["sub"],
+      "enabled": true,
+      "optimize": true,
+      "value": 0,
+      "bounds": [-24, 12]
+    },
+    "main_delay": {
+      "type": "output_delay_ms",
+      "channels": ["left", "right"],
+      "enabled": true,
+      "optimize": true,
+      "value": 0,
+      "bounds": [0, 30]
+    },
+    "sub_delay": {
+      "type": "output_delay_ms",
+      "channels": ["sub"],
+      "enabled": true,
+      "optimize": true,
+      "value": 0,
+      "bounds": [0, 30]
+    }
+  },
+  "export": {
+    "unused_input_peq_slots": "fill_with_identity"
+  }
+}
